@@ -15,7 +15,7 @@ import numpy as np
 import yaml
 
 
-REPO_ROOT = Path("/home/ros2_ws/src/UR5e-2f-85")
+REPO_ROOT = Path(__file__).resolve().parents[6]
 SEEDO_DIR = (
     REPO_ROOT
     / "ai_controller"
@@ -2134,7 +2134,7 @@ def main() -> int:
         "============================================================"
     )
     print(
-        "PROPOSED PRE-INSERT V2 RESULT"
+        "PRE-INSERT V3 DIAGNOSTIC (historical 40 mm / 0.999 gates)"
     )
     print(
         "============================================================"
@@ -2168,22 +2168,12 @@ def main() -> int:
     )
 
     if not axis_gate_ok:
-        print(
-            "[RESULT] Current controller would STOP before "
-            "insertion because the axes are not aligned."
-        )
-
+        print("[RESULT] Historical diagnostic axis gate failed.")
     elif not correction_gate_ok:
-        print(
-            "[RESULT] Current safe motion gate would STOP before "
-            "insertion because the lateral correction exceeds 1 cm."
-        )
-
+        print("[RESULT] Historical diagnostic lateral gate (40 mm) failed.")
     else:
-        print(
-            "[RESULT] Current 1 cm motion gate would allow this "
-            "fresh relative correction before PRE-ENTRY."
-        )
+        print("[RESULT] Historical diagnostic gates passed.")
+    print("This diagnostic does not establish the current controller's configured motion gates.")
 
     # -------------------------------------------------------------
     # 5. Visual overlay.

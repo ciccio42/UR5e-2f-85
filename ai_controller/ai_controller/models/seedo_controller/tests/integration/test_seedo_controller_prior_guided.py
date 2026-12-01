@@ -97,9 +97,12 @@ def _create_prior_guided_config(
             "a YAML mapping."
         )
 
-    config["perception_mode"] = (
-        "prior_guided"
-    )
+    # This runner has canonical Pick-and-Place expectations. The temporary
+    # configuration must not inherit the task domain from a Nut-Assembly YAML.
+    config["perception_mode"] = "prior_guided"
+    config["prior_guided_task"] = "pick_and_place"
+    config["generalized_destination_resolution"] = "ordinal_1d"
+    config.setdefault("grasp_planner", {})["enabled"] = False
 
     output_path = (
         output_dir

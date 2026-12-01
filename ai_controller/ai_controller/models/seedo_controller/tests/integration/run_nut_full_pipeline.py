@@ -603,6 +603,8 @@ def run_full_pipeline(
     case_dir: Path,
     artifacts_dir: Path,
     task_id: str,
+    pre_insert_npz: Path | None = None,
+    post_grasp_npz: Path | None = None,
 ) -> dict[str, Any]:
 
     case = _load_case(
@@ -650,6 +652,30 @@ def run_full_pipeline(
             .resolve()
         )
     )
+    from ai_controller.models.seedo_controller.tests.integration.replay_support import load_eye_in_hand_npz
+
+    if not controller.use_structural_matching or not controller.grasp_planning_enabled:
+        raise ValueError("Full Nut-Assembly replay requires structural_2d with grasp planning enabled.")
+
+    # The case may contain a separately captured acquisition from the target
+    # primitive. Do not silently use the earlier grasp frame as a fresh frame.
+    capture_root = Path(case_dir).expanduser().resolve()
+    refinement_inputs = {}
+    for enabled, phase, supplied in (
+        (controller.post_grasp_refinement_enabled, "post_grasp", post_grasp_npz),
+        (controller.pre_insert_refinement_enabled, "pre_insert", pre_insert_npz),
+    ):
+        if not enabled:
+            if supplied is not None:
+                raise ValueError(f"{phase} input supplied but the refinement is disabled in YAML")
+            continue
+        capture = supplied or capture_root / phase / f"{phase}_raw_input.npz"
+        if not Path(capture).is_file():
+            raise FileNotFoundError(
+                f"{phase} is enabled but no matching capture exists. "
+                f"Supply --{phase.replace('_', '-')}-npz or prepare {capture}."
+            )
+        refinement_inputs[phase] = load_eye_in_hand_npz(capture)
 
     # -------------------------------------------------------------
     # DEMONSTRATION PIPELINE
@@ -880,6 +906,12 @@ def run_full_pipeline(
                     "gripper-capture TCP position error: "
                     f"{reach_grasp_position_error * 1000.0:.2f} mm"
                 )
+
+        for phase, primitive in (("post_grasp", "lift_up"), ("pre_insert", "inserting")):
+            if primitive_name == primitive and phase in refinement_inputs:
+                observation, measured_state = refinement_inputs[phase]
+                input_data[f"{phase}_input"] = observation
+                input_data["robot_state"] = measured_state
 
         actions = controller.inference(
             input_data=(
@@ -1241,6 +1273,10 @@ def main() -> None:
         default="00",
     )
 
+    parser.add_argument("--pre-insert-npz", type=Path, default=None,
+                        help="Recorded fresh RGB-D, transforms and measured TCP before insertion.")
+    parser.add_argument("--post-grasp-npz", type=Path, default=None,
+                        help="Recorded fresh RGB-D, transforms and measured TCP after pick.")
     args = parser.parse_args()
 
     run_full_pipeline(
@@ -1259,6 +1295,8 @@ def main() -> None:
         task_id=(
             args.task_id
         ),
+        pre_insert_npz=args.pre_insert_npz,
+        post_grasp_npz=args.post_grasp_npz,
     )
 
 

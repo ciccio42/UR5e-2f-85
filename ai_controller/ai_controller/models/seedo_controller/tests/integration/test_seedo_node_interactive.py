@@ -1195,13 +1195,10 @@ def run_test(
                 "seedo_execute_gripper=False."
             )
 
-        if (
-            controller_node.controller.perception_mode
-            != "generalized"
-        ):
-            raise AssertionError(
-                "Interactive dry-run requires generalized mode."
-            )
+        if not controller_node.controller.use_structural_matching:
+            raise ValueError("Canonical interactive dry-run requires generalized/structural_2d.")
+        if controller_node.controller.grasp_planning_enabled:
+            raise ValueError("This front-camera dry-run does not provide grasp observations; use test_seedo_node_grasp_pipeline.")
 
         controller_node.demo_path = str(
             video_path

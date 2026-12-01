@@ -961,14 +961,10 @@ def run_test(
                 "seedo_execute_gripper=False."
             )
 
-        if (
-            node.controller.perception_mode
-            != "generalized"
-        ):
-            raise AssertionError(
-                "Offline node integration requires "
-                "perception_mode='generalized'."
-            )
+        if not node.controller.use_structural_matching:
+            raise ValueError("Offline canonical node replay requires generalized/structural_2d.")
+        if node.controller.grasp_planning_enabled:
+            raise ValueError("This front-camera-only replay requires grasp planning disabled; use the grasp pipeline runner for eye-in-hand integration.")
 
         # Force the full demonstration path: no precomputed handoffs.
         node.demo_path = str(

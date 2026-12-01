@@ -1,3 +1,8 @@
+"""Historical pre-geometry handoff diagnostic; not an active integration test.
+
+The centroid-based assembly branch no longer represents Nut-Assembly.
+Use integration/test_grasp_motion_replay.py and test_graspgenx_controller_handoff.py.
+"""
 from __future__ import annotations
 
 import json

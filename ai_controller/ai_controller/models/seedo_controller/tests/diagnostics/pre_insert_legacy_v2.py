@@ -15,7 +15,7 @@ import numpy as np
 import yaml
 
 
-REPO_ROOT = Path("/home/ros2_ws/src/UR5e-2f-85")
+REPO_ROOT = Path(__file__).resolve().parents[6]
 SEEDO_DIR = (
     REPO_ROOT
     / "ai_controller"

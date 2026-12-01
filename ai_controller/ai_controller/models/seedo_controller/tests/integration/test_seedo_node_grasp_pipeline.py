@@ -3264,6 +3264,10 @@ def run_test(
                 f"{controller_node.controller.perception_mode!r}"
             )
 
+        if not controller_node.controller.use_structural_matching:
+            raise ValueError("Grasp-aware ROS integration requires generalized/structural_2d.")
+        if not controller_node.controller.grasp_planning_enabled:
+            raise ValueError("Grasp-aware ROS integration requires the grasp planner enabled.")
         planner = (
             controller_node
             .controller

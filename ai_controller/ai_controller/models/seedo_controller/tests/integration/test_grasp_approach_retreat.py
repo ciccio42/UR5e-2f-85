@@ -101,15 +101,19 @@ def _print_vector(
 # Test
 # =====================================================================
 
-def test_grasp_approach_retreat_geometry():
+def test_m2t2_grasp_approach_retreat_geometry(grasp_plan_path):
 
-    with GRASP_PLAN_PATH.open(
+    with grasp_plan_path.open(
         "r",
         encoding="utf-8",
     ) as stream:
         grasp_plan = json.load(
             stream
         )
+    # Historical M2T2 artifacts may predate the backend field.
+    if str(grasp_plan.get("backend", "m2t2")).strip().lower() != "m2t2":
+        import pytest
+        pytest.skip("This regression specifically requires an M2T2 grasp plan.")
 
     tcp_position = np.asarray(
         grasp_plan["tcp_position_base"],
@@ -231,6 +235,7 @@ def test_grasp_approach_retreat_geometry():
         approach_direction=(
             approach_direction
         ),
+        backend_name="m2t2",
     )
 
     scene_state = _scene_state(

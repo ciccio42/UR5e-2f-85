@@ -1543,15 +1543,10 @@ def run_test(
                 "execution."
             )
 
-        if (
-            controller_node
-            .controller
-            .perception_mode
-            != "generalized"
-        ):
-            raise AssertionError(
-                "ROS integration test requires generalized mode."
-            )
+        if not controller_node.controller.use_structural_matching:
+            raise ValueError("Canonical ROS integration requires generalized/structural_2d.")
+        if controller_node.controller.grasp_planning_enabled:
+            raise ValueError("This front-camera publisher does not provide grasp observations; use test_seedo_node_grasp_pipeline.")
 
         controller_node.demo_path = str(
             video_path

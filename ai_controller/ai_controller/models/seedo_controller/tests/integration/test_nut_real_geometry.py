@@ -1502,6 +1502,7 @@ def _build_motion_layer() -> SeeDoMotionLayer:
 
         nut_assembly_config={
             "peg_clearance_m": 0.020,
+            "visual_alignment_clearance_m": 0.050,
             "initial_entry_m": 0.005,
             "insertion_step_m": 0.005,
             "release_bottom_height_m": 0.010,

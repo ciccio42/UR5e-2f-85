@@ -317,7 +317,10 @@ def build_scene_perception_result(
         camera_pose_noise_level
     ]
 
+    from .integration.replay_support import require_structural_config
+    require_structural_config(config)
     perceiver = ScenePerceiver(
+        perception_mode="generalized",
         camera_calibration_path=perception_config[
             "camera_calibration_path"
         ],
@@ -471,11 +474,15 @@ def build_scene_state(
         {},
     )
 
+    from .integration.replay_support import require_structural_config
+    require_structural_config(config)
     interpreter = SceneInterpreter(
         model=interpreter_config.get(
             "model",
             "gpt-4o-2024-08-06",
         ),
+        perception_mode="generalized",
+        generalized_destination_resolution="structural_2d",
     )
 
     scene_state = interpreter.run(

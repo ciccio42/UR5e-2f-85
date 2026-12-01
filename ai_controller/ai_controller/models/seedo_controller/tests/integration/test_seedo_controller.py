@@ -313,7 +313,7 @@ def _validate_demo_pipeline(
         controller.demo_structured_scene
     )
 
-    if demo_scene.directions != 8:
+    if demo_scene.directions != controller.structured_scene_directions:
         raise AssertionError(
             "Unexpected demonstration structured-scene "
             f"direction mode: {demo_scene.directions}"
@@ -746,11 +746,19 @@ def run_seedo_controller_test(
         model_config=args.model_config,
     )
 
-    if controller.perception_mode != "generalized":
-        raise AssertionError(
-            "This end-to-end integration test requires "
-            f"perception_mode='generalized', received "
-            f"{controller.perception_mode!r}."
+    if not controller.use_structural_matching:
+        raise ValueError(
+            "This canonical runner requires generalized/structural_2d. "
+            "Use the prior-guided runner for the task-specific baseline."
+        )
+
+    planning_only = bool(getattr(args, "planning_only", False))
+    if controller.grasp_planning_enabled and not planning_only:
+        raise ValueError(
+            "This canonical runner has no fresh eye-in-hand observation. "
+            "Use --planning-only with grasp planning enabled, or use "
+            "test_seedo_node_grasp_pipeline / run_nut_full_pipeline for "
+            "grasp-aware execution with the appropriate fixture."
         )
 
     persistent_artifacts = (
@@ -878,6 +886,12 @@ def run_seedo_controller_test(
             f"({primitive_step.arguments})"
         )
 
+    if planning_only:
+        # Do not claim execution succeeded when only planning was exercised.
+        controller.reset()
+        print("SEEDO PLANNING INTEGRATION TEST PASSED (motion not executed)")
+        return 0
+
     print()
     print(
         "=== TRANSLATING COMPLETE PRIMITIVE PLAN ==="
@@ -987,6 +1001,10 @@ def run_seedo_controller_test(
         returned_actions.extend(
             actions
         )
+        # This is offline command replay, not measured hardware feedback.
+        if actions:
+            robot_state[EEF_POS_NAME] = actions[-1][:3].copy()
+            robot_state[EEF_QUAT_NAME] = actions[-1][3:7].copy()
 
         print(
             f"  t={t}: "

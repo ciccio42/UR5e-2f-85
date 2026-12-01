@@ -240,8 +240,12 @@ def run_runtime_structured_scene_builder_test(
             .resolve()
         )
 
+    from .replay_support import structured_scene_settings
+
+    directions, tolerance = structured_scene_settings(args)
     builder = RuntimeStructuredSceneBuilder(
-        directions=8,
+        directions=directions,
+        boundary_tolerance_deg=tolerance,
     )
 
     structured_scene = builder.run(
@@ -253,7 +257,7 @@ def run_runtime_structured_scene_builder_test(
     # Validate top-level result.
     # ---------------------------------------------------------
 
-    if structured_scene.directions != 8:
+    if structured_scene.directions != directions:
         raise AssertionError(
             "Unexpected direction mode: "
             f"{structured_scene.directions}"
@@ -399,14 +403,11 @@ def run_runtime_structured_scene_builder_test(
             stream
         )
 
-    expected_artifact = json.loads(
-        json.dumps(
-            asdict(
-                structured_scene
-            ),
-            ensure_ascii=False,
-        )
-    )
+    from ai_controller.models.seedo_controller.utils import structured_scene_to_dict
+
+    expected_artifact = json.loads(json.dumps(structured_scene_to_dict(
+        scene=structured_scene, tolerance_deg=tolerance,
+    )))
 
     if artifact != expected_artifact:
         raise AssertionError(

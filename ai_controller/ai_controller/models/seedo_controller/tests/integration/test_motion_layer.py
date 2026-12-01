@@ -766,6 +766,7 @@ def run_test(
         object_y_offset=(
             OBJECT_Y_OFFSET
         ),
+        grasp_planning_enabled=False,
     )
 
     motion_layer.reset(

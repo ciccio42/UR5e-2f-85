@@ -21,9 +21,10 @@ from ai_controller.models.seedo_controller.motion_layer import (
 from ai_controller.models.seedo_controller.seedo_controller import (
     SeeDoController,
 )
-from ai_controller.utils.grasping.graspgenx.planner import (
+from ai_controller.utils.grasping.graspgenx.inference_core import (
     GraspGenXPlanResult,
 )
+from .replay_support import initialize_grasp_replay
 
 from ai_controller.script_controller.vision import (
     ARUCO_TO_TABLE0_ROTATION,
@@ -1189,18 +1190,13 @@ def _make_action_plan(
         place_keyframe=1,
 
         picked_track_id=0,
-        picked_category=label,
+        picked_category="ring",
         picked_color=color,
 
         destination_track_id=1,
+        destination_category="peg",
 
-        destination_category=str(
-            place_object[
-                "label"
-            ]
-        ),
-
-        destination_ordinal_from_left=0,
+        destination_ordinal_from_left=None,
 
         relation="on",
 
@@ -1781,6 +1777,7 @@ def _make_motion_layer() -> SeeDoMotionLayer:
 
         nut_assembly_config={
             "peg_clearance_m": 0.020,
+            "visual_alignment_clearance_m": 0.050,
             "initial_entry_m": 0.005,
             "insertion_step_m": 0.005,
             "release_bottom_height_m": 0.010,
@@ -3993,11 +3990,7 @@ def test_real_nut_assembly_pipeline(
         primitive_plan
     )
 
-    controller.perception_mode = (
-        "artifact_replay"
-    )
-
-    controller.grasp_planning_enabled = True
+    initialize_grasp_replay(controller, pick_target, place_target)
     controller.grasp_planner = planner
 
     controller.motion_layer = (
@@ -4344,7 +4337,7 @@ def test_real_nut_assembly_pipeline(
 
     expected_aligned_bottom = (
         peg_tip
-        + 0.020
+        + controller.motion_layer.nut_assembly_config["visual_alignment_clearance_m"]
         * peg_axis
     )
 

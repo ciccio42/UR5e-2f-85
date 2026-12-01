@@ -1232,10 +1232,26 @@ def prepare_case(
         )
 
     # -------------------------------------------------------------
+    # Separately recorded refinement observations (when available).
+    # -------------------------------------------------------------
+    refinement_captures = {}
+    for phase in ("post_grasp", "pre_insert"):
+        filename = f"{phase}_raw_input.npz"
+        candidates = sorted(source_case.rglob(filename))
+        if len(candidates) > 1:
+            raise ValueError(f"Ambiguous {phase} capture; select a single recorded case: {candidates}")
+        if candidates:
+            target = output_dir / phase / filename
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(candidates[0], target)
+            refinement_captures[phase] = {"source": str(candidates[0]), "input": str(target)}
+
+    # -------------------------------------------------------------
     # Manifest.
     # -------------------------------------------------------------
 
     manifest = {
+        "refinement_captures": refinement_captures,
         "source_case": (
             source_case
         ),

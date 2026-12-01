@@ -11,9 +11,10 @@ from ai_controller.models.seedo_controller.motion_layer import (
 from ai_controller.models.seedo_controller.seedo_controller import (
     SeeDoController,
 )
-from ai_controller.utils.grasping.graspgenx.planner import (
+from ai_controller.utils.grasping.graspgenx.inference_core import (
     GraspGenXPlanResult,
 )
+from .replay_support import initialize_grasp_replay
 
 from results import (
     ActionPlanningResult,
@@ -183,7 +184,7 @@ def _make_nut_action_plan() -> ActionPlanningResult:
 
         destination_track_id=1,
         destination_category="peg",
-        destination_ordinal_from_left=0,
+        destination_ordinal_from_left=None,
 
         relation="on",
 
@@ -432,6 +433,7 @@ def _make_nut_motion_layer() -> SeeDoMotionLayer:
 
         nut_assembly_config={
             "peg_clearance_m": 0.020,
+            "visual_alignment_clearance_m": 0.050,
             "initial_entry_m": 0.005,
             "insertion_step_m": 0.005,
             "release_bottom_height_m": 0.010,
@@ -492,11 +494,7 @@ def _make_nut_controller(
         _make_nut_primitive_plan()
     )
 
-    controller.perception_mode = (
-        "prior_guided"
-    )
-
-    controller.grasp_planning_enabled = True
+    initialize_grasp_replay(controller, NUT_TARGET_ID, PEG_TARGET_ID)
     controller.grasp_planner = planner
 
     controller.motion_layer = (
@@ -544,7 +542,7 @@ def _make_action_plan() -> ActionPlanningResult:
         picked_color="gray",
         destination_track_id=1,
         destination_category="storage bin",
-        destination_ordinal_from_left=0,
+        destination_ordinal_from_left=None,
         relation="inside",
         action=(
             "Pick the gray ring and place it "
@@ -707,11 +705,7 @@ def _make_controller(
         _make_primitive_plan()
     )
 
-    controller.perception_mode = (
-        "prior_guided"
-    )
-
-    controller.grasp_planning_enabled = True
+    initialize_grasp_replay(controller, TARGET_ID, "unused_place")
     controller.grasp_planner = planner
 
     controller.motion_layer = (
@@ -846,9 +840,10 @@ def test_graspgenx_controller_motion_handoff(
     approaching_actions = (
         controller.inference(
             input_data={
-                "robot_state": (
-                    _robot_state()
-                ),
+                "robot_state": {
+                    "eef_pos": reach_actions[-1][:3].copy(),
+                    "eef_quat": reach_actions[-1][3:7].copy(),
+                },
                 "grasp_input": (
                     grasp_input
                 ),
@@ -875,7 +870,7 @@ def test_graspgenx_controller_motion_handoff(
         call[
             "current_tcp_position"
         ],
-        CURRENT_POSITION,
+        reach_actions[-1][:3],
         atol=1e-9,
     )
 
@@ -883,7 +878,7 @@ def test_graspgenx_controller_motion_handoff(
         call[
             "current_tcp_orientation"
         ],
-        CURRENT_ORIENTATION,
+        reach_actions[-1][3:7],
         atol=1e-9,
     )
 
@@ -1141,9 +1136,10 @@ def test_nut_assembly_complete_controller_motion_handoff(
     approaching_actions = (
         controller.inference(
             input_data={
-                "robot_state": (
-                    _robot_state()
-                ),
+                "robot_state": {
+                    "eef_pos": reach_actions[-1][:3].copy(),
+                    "eef_quat": reach_actions[-1][3:7].copy(),
+                },
                 "grasp_input": (
                     _grasp_input()
                 ),
@@ -1279,7 +1275,7 @@ def test_nut_assembly_complete_controller_motion_handoff(
 
     expected_aligned_bottom = (
         PEG_TIP_BASE
-        + 0.020
+        + controller.motion_layer.nut_assembly_config["visual_alignment_clearance_m"]
         * PEG_AXIS_BASE
     )
 

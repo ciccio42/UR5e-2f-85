@@ -151,6 +151,7 @@ def _load_action_plan(
                         "",
                     )
                 ),
+                grasp_instruction=str(item.get("grasp_instruction") or "").strip(),
             )
         )
 

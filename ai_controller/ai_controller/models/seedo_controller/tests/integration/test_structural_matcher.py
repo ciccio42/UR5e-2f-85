@@ -280,17 +280,20 @@ def run_structural_matcher_test(
     # Validate the two handoff scenes before matching.
     # ---------------------------------------------------------
 
-    if demo_scene.directions != 8:
-        raise AssertionError(
-            "Unexpected demonstration direction mode: "
-            f"{demo_scene.directions}"
-        )
+    from .replay_support import structured_scene_settings
 
-    if runtime_scene.directions != 8:
-        raise AssertionError(
-            "Unexpected runtime direction mode: "
-            f"{runtime_scene.directions}"
+    directions, tolerance = structured_scene_settings(args)
+    if demo_scene.directions != directions or runtime_scene.directions != directions:
+        raise ValueError(
+            "Both handoff scenes must use the configured direction mode. "
+            "Regenerate the two canonical artifacts with the same options."
         )
+    for path in (demo_scene_path, runtime_scene_path):
+        with path.open(encoding="utf-8") as stream:
+            payload = json.load(stream)
+        expected_tolerance = tolerance if directions == 4 else 0.0
+        if float(payload.get("boundary_tolerance_deg", 0.0)) != expected_tolerance:
+            raise ValueError(f"Boundary tolerance mismatch in {path}")
 
     if len(
         demo_scene.objects
@@ -336,7 +339,7 @@ def run_structural_matcher_test(
     # Run real structural matching.
     # ---------------------------------------------------------
 
-    matcher = StructuralMatcher()
+    matcher = StructuralMatcher(boundary_tolerance_deg=tolerance)
 
     result = matcher.run(
         demo_scene=demo_scene,
@@ -456,10 +459,16 @@ def run_structural_matcher_test(
             ]
         )
 
-        if (
-            runtime_relation
-            != demo_relation
-        ):
+        from ai_controller.models.seedo_controller.utils import build_boundary_relation_lookup
+
+        demo_boundary = build_boundary_relation_lookup(
+            scene=demo_scene, tolerance_deg=tolerance,
+        ).get((demo_subject, demo_reference))
+        runtime_boundary = build_boundary_relation_lookup(
+            scene=runtime_scene, tolerance_deg=tolerance,
+        ).get((runtime_subject, runtime_reference))
+        same_boundary = demo_boundary is not None and demo_boundary == runtime_boundary
+        if runtime_relation != demo_relation and not same_boundary:
             raise AssertionError(
                 "Unique mapping does not preserve relation: "
                 f"demo=({demo_subject}, {demo_relation}, "

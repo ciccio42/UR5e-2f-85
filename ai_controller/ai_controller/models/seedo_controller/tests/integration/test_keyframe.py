@@ -81,7 +81,7 @@ def run_keyframe_test(
     video_path = Path(args.video).expanduser().resolve()
 
     selector = KeyframeSelector(
-        mode="vlm",
+        mode=getattr(args, "keyframe_mode", "vlm"),
         model="gpt-4o-2024-08-06",
         sample_stride=5,
         gaussian_sigma=5.0,
@@ -95,7 +95,7 @@ def run_keyframe_test(
         artifacts_dir=args.artifacts_dir,
     )
 
-    print("VLM keyframe selection completed")
+    print(f"{selector.mode} keyframe selection completed")
     print(f"Video: {result.video_path}")
     print(f"Keyframes: {list(result.keyframes)}")
     print(f"Images returned: {len(result.keyframe_images)}")
@@ -251,6 +251,10 @@ def run_keyframe_test(
                 "Saved keyframe preview does not match "
                 f"returned frame {frame_index}."
             )
+
+    if selector.mode != "vlm":
+        print("TEST PASSED (hand-velocity keyframes and previews)")
+        return 0
 
     candidate_frames_dir = (
         result.artifacts_dir

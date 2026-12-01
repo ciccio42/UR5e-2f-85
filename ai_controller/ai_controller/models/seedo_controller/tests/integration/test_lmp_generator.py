@@ -165,6 +165,7 @@ def _load_action_plan(
                         "",
                     )
                 ),
+                grasp_instruction=str(item.get("grasp_instruction") or "").strip(),
             )
         )
 
@@ -645,16 +646,15 @@ def run_lmp_generator_test(
         )
 
     perception_mode = str(
-        config.get(
-            "perception_mode",
-            "generalized",
-        )
+        config.get("perception_mode", "generalized")
     ).strip().lower()
-
-    if perception_mode != "generalized":
-        raise AssertionError(
-            "This integration test requires generalized mode, "
-            f"received {perception_mode!r}."
+    resolution = str(
+        config.get("generalized_destination_resolution", "structural_2d")
+    ).strip().lower()
+    if (perception_mode, resolution) != ("generalized", "structural_2d"):
+        raise ValueError(
+            "This canonical LMP artifact replay requires generalized/structural_2d; "
+            f"received {perception_mode}/{resolution}."
         )
 
     lmp_config = config.get(
@@ -740,9 +740,8 @@ def run_lmp_generator_test(
             "model",
             "gpt-4o-2024-08-06",
         ),
-        perception_mode=(
-            perception_mode
-        ),
+        perception_mode=perception_mode,
+        generalized_destination_resolution=resolution,
     )
 
     primitive_plan = generator.run(

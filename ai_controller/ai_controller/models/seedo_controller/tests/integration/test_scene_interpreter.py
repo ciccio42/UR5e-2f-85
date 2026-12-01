@@ -503,6 +503,8 @@ def run_scene_interpreter_test(
                 "SeeDo controller configuration must contain a YAML mapping."
             )
 
+        from .replay_support import require_structural_config
+        require_structural_config(config)
         interpreter_config = (
             config.get(
                 "scene_interpreter",
@@ -524,6 +526,7 @@ def run_scene_interpreter_test(
     interpreter = SceneInterpreter(
         model=model,
         perception_mode="generalized",
+        generalized_destination_resolution="structural_2d",
     )
 
     scene_state = interpreter.run(

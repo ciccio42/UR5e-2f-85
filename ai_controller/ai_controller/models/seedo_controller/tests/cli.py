@@ -88,6 +88,23 @@ def parse_args() -> argparse.Namespace:
     )
 
     parser.add_argument(
+        "--directions", type=int, choices=(4, 8), default=None,
+        help="Structured scene directions (YAML value or legacy default 8).",
+    )
+    parser.add_argument(
+        "--boundary-tolerance-deg", type=float, default=None,
+        help="Boundary tolerance (YAML value or legacy default 0).",
+    )
+    parser.add_argument(
+        "--keyframe-mode", choices=("vlm", "hand_velocity"), default="vlm",
+        help="Keyframe selection backend for the keyframe integration runner.",
+    )
+    parser.add_argument(
+        "--planning-only", action="store_true",
+        help="Stop the generalized controller integration after PrimitivePlan generation.",
+    )
+
+    parser.add_argument(
         "--grounding-config",
         type=Path,
         default=Path(
