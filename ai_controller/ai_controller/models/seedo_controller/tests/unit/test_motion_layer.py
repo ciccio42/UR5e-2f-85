@@ -652,7 +652,7 @@ def test_reach_builds_hover_target(
     )
 
 
-def test_approaching_uses_pregrasp_and_final_grasp(
+def test_m2t2_approaching_uses_pregrasp_and_final_grasp(
     monkeypatch,
 ):
     layer = _motion_layer(
@@ -694,6 +694,7 @@ def test_approaching_uses_pregrasp_and_final_grasp(
         position=grasp_position,
         orientation=grasp_orientation,
         approach_direction=approach_direction,
+        backend_name="m2t2",
     )
 
     calls = []
@@ -960,7 +961,7 @@ def test_pick_closes_gripper_without_moving():
         == pytest.approx(0.2)
     )
 
-def test_pick_closes_gripper_and_retreats_when_grasp_enabled(
+def test_m2t2_pick_closes_gripper_and_retreats(
     monkeypatch,
 ):
     layer = _motion_layer(
@@ -977,6 +978,7 @@ def test_pick_closes_gripper_and_retreats_when_grasp_enabled(
         ),
     )
 
+    layer.active_grasp_backend = "m2t2"
     layer.active_approach_direction = np.array(
         [
             0.0,
@@ -2676,7 +2678,7 @@ def test_complete_nut_assembly_geometry_is_numerically_consistent():
             [
                 0.0,
                 0.0,
-                0.020,
+                0.050,  # visual_alignment_clearance_m
             ],
             dtype=np.float64,
         )
@@ -2706,7 +2708,7 @@ def test_complete_nut_assembly_geometry_is_numerically_consistent():
             [
                 0.47,
                 0.30,
-                0.37,
+                0.40,
             ]
         ),
         atol=1e-9,

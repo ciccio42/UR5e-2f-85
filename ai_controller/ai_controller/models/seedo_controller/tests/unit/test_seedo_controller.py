@@ -24,6 +24,7 @@ from ai_controller.models.seedo_controller.seedo_controller import (
     SeeDoController,
 )
 from ai_controller.models.seedo_controller.task_types import TaskType
+from .controller_fixtures import make_controller
 
 
 def _action_step(
@@ -43,6 +44,7 @@ def _action_step(
         relation="in",
         action=action,
         picked_detector_label="green cube",
+        grasp_instruction="Pick up the green cube.",
     )
 
 
@@ -111,50 +113,7 @@ def _primitive_plan() -> PrimitivePlan:
 def _bare_controller(
     mode="generalized",
 ) -> SeeDoController:
-    controller = SeeDoController.__new__(
-        SeeDoController
-    )
-
-    controller.device = None
-    controller.demo_path = None
-    controller.task_id = None
-
-    controller.artifacts_dir = None
-    controller._temporary_artifacts_dir = None
-
-    controller.action_plan = None
-    controller.demo_structured_scene = None
-
-    controller.perception_result = None
-    controller.scene_state = None
-    controller.primitive_plan = None
-
-    controller.runtime_structured_scene = None
-    controller.structural_matching_result = None
-    controller.replicability_result = None
-
-    controller.execution_status = "idle"
-    controller.execution_error = None
-
-    controller.perception_mode = mode
-    controller.structured_scene_directions = 8
-
-    controller.workspace_bottom_left = (0.0, 0.0)
-    controller.workspace_top_right = (1.0, 1.0)
-
-    controller.keyframe_selector = SimpleNamespace()
-    controller.visual_prompter = SimpleNamespace()
-    controller.demo_structured_scene_builder = SimpleNamespace()
-    controller.action_planner = SimpleNamespace()
-    controller.scene_perceiver = SimpleNamespace()
-    controller.scene_interpreter = SimpleNamespace()
-    controller.runtime_structured_scene_builder = SimpleNamespace()
-    controller.structural_matcher = SimpleNamespace()
-    controller.replicability_checker = SimpleNamespace()
-    controller.lmp_generator = SimpleNamespace()
-    controller.motion_layer = SimpleNamespace()
-
-    return controller
+    return make_controller(mode=mode)
 
 
 def _write_nonempty_file(
@@ -186,6 +145,7 @@ def _write_action_plan_json(
         "relation": "in",
         "action": "Pick the green cube and place it in the bin.",
         "picked_detector_label": "green cube",
+        "grasp_instruction": "Pick up the green cube." if ordinal is None else "",
     }
 
     if include_ordinal:
@@ -313,6 +273,7 @@ def _patch_model_components(
         "ReplicabilityChecker",
         "LMPGenerator",
         "SeeDoMotionLayer",
+        "build_grasp_planner",
     )
 
     for name in names:
@@ -617,6 +578,7 @@ motion_layer:
         "replicability_checker",
         "lmp_generator",
         "motion_layer",
+        "grasp_planner",
     }
 
 
@@ -929,7 +891,7 @@ def test_load_precomputed_action_plan_rejects_empty_file(
         )
 
 
-def test_load_precomputed_generalized_plan_discards_ordinal(
+def test_load_precomputed_structural_plan_preserves_grasp_instruction(
     tmp_path,
 ):
     controller = _bare_controller(
@@ -938,7 +900,7 @@ def test_load_precomputed_generalized_plan_discards_ordinal(
 
     path = _write_action_plan_json(
         tmp_path / "plan.json",
-        ordinal=3,
+        ordinal=None,
     )
 
     plan = (
@@ -960,6 +922,7 @@ def test_load_precomputed_generalized_plan_discards_ordinal(
     assert step.picked_detector_label == (
         "green cube"
     )
+    assert step.grasp_instruction == "Pick up the green cube."
     assert plan.task_type == (
         "pick_and_place"
     )

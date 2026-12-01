@@ -138,6 +138,7 @@ def test_constructor_normalizes_perception_mode(
 ):
     interpreter = SceneInterpreter(
         perception_mode=perception_mode,
+        prior_guided_task="pick_and_place" if expected == "prior_guided" else None,
     )
 
     assert interpreter.perception_mode == expected
@@ -630,6 +631,7 @@ def test_prior_guided_uses_semantic_names(
 ):
     interpreter = SceneInterpreter(
         perception_mode="prior_guided",
+        prior_guided_task="pick_and_place",
     )
 
     overlay_path = _write_overlay(
@@ -717,6 +719,7 @@ def test_prior_guided_does_not_propagate_generalized_metadata(
 ):
     interpreter = SceneInterpreter(
         perception_mode="prior_guided",
+        prior_guided_task="pick_and_place",
     )
 
     monkeypatch.setattr(
@@ -767,6 +770,7 @@ def test_run_rejects_incomplete_semantic_mapping(
 ):
     interpreter = SceneInterpreter(
         perception_mode="prior_guided",
+        prior_guided_task="pick_and_place",
     )
 
     monkeypatch.setattr(
@@ -809,6 +813,7 @@ def test_prior_guided_scene_state_artifact_excludes_category_and_attributes(
 ):
     interpreter = SceneInterpreter(
         perception_mode="prior_guided",
+        prior_guided_task="pick_and_place",
     )
 
     monkeypatch.setattr(
@@ -880,6 +885,7 @@ def test_prior_guided_vlm_requires_api_key(
 ):
     interpreter = SceneInterpreter(
         perception_mode="prior_guided",
+        prior_guided_task="pick_and_place",
     )
 
     monkeypatch.delenv(
@@ -912,6 +918,7 @@ def test_prior_guided_vlm_returns_valid_mapping(
     interpreter = SceneInterpreter(
         model="test-model",
         perception_mode="prior_guided",
+        prior_guided_task="pick_and_place",
     )
 
     monkeypatch.setenv(
@@ -1030,6 +1037,7 @@ def test_prior_guided_vlm_rejects_empty_output(
 ):
     interpreter = SceneInterpreter(
         perception_mode="prior_guided",
+        prior_guided_task="pick_and_place",
     )
 
     monkeypatch.setenv(
@@ -1067,6 +1075,7 @@ def test_prior_guided_vlm_rejects_invalid_object_mapping(
 ):
     interpreter = SceneInterpreter(
         perception_mode="prior_guided",
+        prior_guided_task="pick_and_place",
     )
 
     monkeypatch.setenv(
@@ -1115,6 +1124,7 @@ def test_prior_guided_vlm_cannot_change_authoritative_detector_label(
 ):
     interpreter = SceneInterpreter(
         perception_mode="prior_guided",
+        prior_guided_task="pick_and_place",
     )
 
     monkeypatch.setenv(
@@ -1166,6 +1176,7 @@ def test_prior_guided_vlm_allows_storage_bin_semantic_renaming(
 ):
     interpreter = SceneInterpreter(
         perception_mode="prior_guided",
+        prior_guided_task="pick_and_place",
     )
 
     monkeypatch.setenv(
@@ -1222,6 +1233,7 @@ def test_prior_guided_vlm_rejects_duplicate_semantic_names(
 ):
     interpreter = SceneInterpreter(
         perception_mode="prior_guided",
+        prior_guided_task="pick_and_place",
     )
 
     monkeypatch.setenv(

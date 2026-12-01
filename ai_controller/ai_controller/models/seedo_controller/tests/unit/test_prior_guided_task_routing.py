@@ -1025,52 +1025,7 @@ def test_visual_prompting_nut_prompt_uses_ring_and_wooden_peg(
 # =====================================================================
 
 
-def test_scene_perceiver_contains_separate_prior_guided_task_prompts():
-    """
-    ScenePerceiver builds its object-discovery prompts inside
-    _discover_detector_labels(), so this audit checks that method
-    directly without executing the RGB-D / GroundingDINO / SAM pipeline.
-    """
-
-    source = inspect.getsource(
-        scene_perceiver_module.ScenePerceiver._discover_detector_labels
-    )
-
-    compact_source = (
-        source
-        .replace("'", '"')
-        .replace(" ", "")
-        .replace("\n", "")
-    )
-
-    assert (
-        "prior_guided_pick_and_place_messages"
-        in source
-    )
-
-    assert (
-        "prior_guided_nut_assembly_messages"
-        in source
-    )
-
-    assert (
-        'self.prior_guided_task=="pick_and_place"'
-        in compact_source
-    )
-
-    assert (
-        'self.prior_guided_task=="nut_assembly"'
-        in compact_source
-    )
-
-    for label in (
-        "gray ring",
-        "yellow ring",
-        "blue ring",
-        "wooden peg",
-    ):
-        assert label in source
-
+# ScenePerceiver prompt routing is covered behaviorally in test_scene_perceiver.py.
 
 # =====================================================================
 # ActionPlanner prompt and validation audit

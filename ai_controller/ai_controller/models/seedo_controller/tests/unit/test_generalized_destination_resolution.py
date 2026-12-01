@@ -9,8 +9,8 @@ LMP resolution, Full Demo / Precomputed / Runtime t=0 pipeline routing,
 and precomputed artifact compatibility. No API requests, camera, ROS
 node, GraspMolmo or robot movement are performed.
 
-The precomputed compatibility tests target the LOCAL controller change
-which rejects mixing ordinal_1d and structural_2d action plans.
+The precomputed compatibility tests reject mixing ordinal_1d and
+structural_2d action plans.
 """
 
 from __future__ import annotations
@@ -91,6 +91,7 @@ from ai_controller.models.seedo_controller.lmp_generator import (
 from ai_controller.models.seedo_controller.scene_interpreter import SceneInterpreter
 from ai_controller.models.seedo_controller.seedo_controller import SeeDoController
 from ai_controller.models.seedo_controller.task_types import TaskType
+from .controller_fixtures import make_controller
 from vlm import (
     GENERALIZED_PLAN_SCHEMA,
     PLAN_SCHEMA,
@@ -205,31 +206,7 @@ def _raw_scene():
 
 
 def _controller(mode="generalized", resolution="structural_2d"):
-    """Bypass ROS/controller initialization; install state only."""
-    c = SeeDoController.__new__(SeeDoController)
-    c.perception_mode = mode
-    c.generalized_destination_resolution = resolution
-    c.use_structural_matching = (
-        mode == "generalized" and resolution == "structural_2d"
-    )
-    c.grasp_planning_enabled = c.use_structural_matching
-    c.grasp_planner = None
-    c.token_usage = SimpleNamespace(reset=MagicMock())
-    c._temporary_artifacts_dir = None
-    c.artifacts_dir = None
-    c.action_plan = None
-    c.demo_structured_scene = None
-    c.runtime_structured_scene = None
-    c.structural_matching_result = None
-    c.replicability_result = None
-    c.scene_state = None
-    c.primitive_plan = None
-    c.execution_status = "idle"
-    c.execution_error = None
-    c.workspace_bottom_left = (0.0, 0.0)
-    c.workspace_top_right = (1.0, 1.0)
-    c._reset_nut_visual_debug_state = MagicMock()
-    return c
+    return make_controller(mode=mode, resolution=resolution)
 
 
 @pytest.fixture
@@ -566,8 +543,7 @@ def test_lmp_prior_guided_uses_natural_language_unchanged(monkeypatch):
 
 # ---------------------------------------------------------------------------
 # Precomputed: accept the matching strategy and refuse incompatible plans.
-# These tests intentionally fail against the old remote code; they require
-# the local compatibility check shown in the user's last diff.
+# These tests enforce the compatibility gate in the current controller.
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize(

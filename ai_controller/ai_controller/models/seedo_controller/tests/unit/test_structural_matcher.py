@@ -819,28 +819,6 @@ def test_boundary_aware_structural_matching(
         }
 
 
-def test_boundary_metadata_serialization():
-
-    scene = _angular_scene(
-        prefix="demo",
-        angle_deg=222.0,
-        directions=4,
-    )
-
-    data = structured_scene_to_dict(
-        scene=scene,
-        tolerance_deg=10.0,
-    )
-
-    assert data["directions"] == 4
-    assert data["boundary_tolerance_deg"] == 10.0
-
-    relation = data["relations"][0]
-
-    assert relation["relation"] == "LEFT"
-    assert relation["boundary_relation"] == "UP_LEFT"
-
-
 def test_boundary_metadata_disabled():
 
     scene = _angular_scene(

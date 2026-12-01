@@ -33,6 +33,7 @@ def test_constructor_normalizes_perception_mode(
 ):
     planner = ActionPlanner(
         perception_mode=perception_mode,
+        prior_guided_task="pick_and_place" if expected == "prior_guided" else None,
     )
 
     assert planner.perception_mode == expected
@@ -468,6 +469,8 @@ def test_run_forwards_normalized_arguments_to_vlm(
         "model": "test-model",
         "demonstration_bin_order": "right_to_left",
         "perception_mode": "generalized",
+        "prior_guided_task": None,
+        "generalized_destination_resolution": "structural_2d",
     }
 
 
