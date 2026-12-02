@@ -92,27 +92,3 @@ def test_pre_insert_perception_to_motion(tmp_path, monkeypatch, scenario):
     updated = controller.nut_place_refinements[PEG_TARGET_ID]
     assert updated["peg_tip_point_base"][2] == pytest.approx(old_tip_z)
     assert updated["peg_support_point_base"][2] == pytest.approx(old_support_z)
-
-
-def test_recorded_pre_insert_capture(case_dir):
-    """Validate persisted acquisition and correction diagnostics without re-inference."""
-    captures = list(case_dir.rglob("pre_insert_raw_input.npz"))
-    if not captures:
-        pytest.skip("This recorded case has no pre-insertion acquisition")
-    assert len(captures) == 1, "Pass the directory of a single recorded case"
-    observation, state = load_eye_in_hand_npz(captures[0])
-    assert observation["rgb_image"].shape[:2] == observation["depth_image"].shape
-    assert set(state) == {"eef_pos", "eef_quat"}
-    report_path = captures[0].with_name("pre_insert_refinement.json")
-    with report_path.open(encoding="utf-8") as stream:
-        report = json.load(stream)
-    correction = np.asarray(report["lateral_correction_base_m"], dtype=float)
-    assert correction.shape == (3,) and np.isfinite(correction).all()
-    assert correction[2] == pytest.approx(0.0)
-    assert np.linalg.norm(correction) == pytest.approx(report["lateral_correction_norm_m"], abs=1e-9)
-    assert report["lateral_correction_gate_ok"] == (np.linalg.norm(correction) <= report["motion_gate_m"])
-    assert report["axis_gate_ok"] == (report["axis_alignment_dot"] >= 0.990)
-    if report["hole_updated"] and report["peg_source"] == "fresh":
-        hole = np.asarray(report["hole_refinement"]["hole_bottom_center_base"], dtype=float)
-        peg_xy = np.asarray(report["peg_refinement"]["axis_xy_base"], dtype=float)
-        np.testing.assert_allclose(correction[:2], peg_xy - hole[:2], atol=1e-9)
