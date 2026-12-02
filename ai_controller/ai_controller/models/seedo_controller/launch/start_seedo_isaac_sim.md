@@ -1,5 +1,26 @@
 # Starting the SeeDo + Isaac Sim Simulation
 
+## Prerequisites
+
+This guide assumes that the SeeDo Docker image has already
+been built and that the required model checkpoints, external
+repositories, Python environments and experimental datasets
+are available.
+
+For component installation and optional resource recovery
+from the Google Drive backup, refer to:
+
+- [GraspMolmo + GraspGen-X (recommended)](../../../utils/grasping/doc/GRASPING_SETUP_GRASPMOLMO_GRASPGENX.md)
+- [GraspMolmo + M2T2 (alternative)](../../../utils/grasping/doc/GRASPING_SETUP_GRASPMOLMO_M2T2.md)
+- [SeeDo GUI Setup](../../../utils/gui/doc/GUI_SETUP.md)
+
+The host paths, robot IP address and experimental artifact
+paths shown below refer to the laboratory setup and must
+be adapted when deploying the system on another machine.
+
+The execution commands are alternatives and should be
+selected according to the desired experimental configuration.
+
 ## 1. Isaac Sim
 
 On the host system:
