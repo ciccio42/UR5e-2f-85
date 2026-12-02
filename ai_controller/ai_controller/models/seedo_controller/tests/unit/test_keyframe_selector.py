@@ -12,6 +12,11 @@ def test_run_dispatches_to_selected_backend(tmp_path, monkeypatch, mode):
     video = tmp_path / "demo.mp4"
     video.write_bytes(b"mock video")
     selector = KeyframeSelector(mode=mode)
+    monkeypatch.setattr(
+        selector,
+        "_validate_video_path",
+        MagicMock(return_value=video.resolve()),
+    )
     frames = (np.zeros((4, 5, 3), dtype=np.uint8), np.ones((4, 5, 3), dtype=np.uint8))
     hand = MagicMock(return_value=((2, 8), frames))
     vlm = MagicMock(return_value=((2, 8), frames))

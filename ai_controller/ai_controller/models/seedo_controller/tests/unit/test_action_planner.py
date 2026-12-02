@@ -762,13 +762,30 @@ def test_generalized_prompt_requests_grasp_instruction():
     assert "grasp_instruction" in prompt
 
     assert (
-        "Pick up the gray ring by grasping its handle, "
-        "not the circular ring body."
+        "Pick up the <picked_detector_label> by grasping "
+        "its handle, not the circular ring body."
         in prompt
     )
 
     assert (
-        "Do not specify pixel coordinates"
+        "Determine the grasp geometry only from the supplied image."
+        in prompt
+    )
+
+    assert (
+        "CRITICAL RULE - HOLE OVERRIDES ALL OTHER GRASP RULES"
+        in prompt
+    )
+
+    assert (
+        "Return exactly one imperative sentence in grasp_instruction."
+        in prompt
+    )
+
+    assert (
+        "Do not add explanations, reasoning, coordinates, "
+        "robot poses, orientations, approach directions, "
+        "or gripper parameters."
         in prompt
     )
 
